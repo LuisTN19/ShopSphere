@@ -717,3 +717,111 @@ footer .brand span {
     padding: 55px 10px;
   }
 }
+
+
+
+
+/* --------------------------------------LOGIN -------------------------------------- */
+.authbtn {
+  border: 1px solid var(--ink);
+  border-radius: 30px;
+  padding: 9px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: .2s;
+}
+
+.authbtn:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.authwrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 18px;
+}
+
+.authcard {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 46px 42px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 15px 40px #00000008;
+}
+
+.authcard h1 {
+  font: 800 30px/1.15 Outfit, sans-serif;
+  letter-spacing: -1px;
+  margin: 10px 0;
+}
+
+.authsub {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.authtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f5f5f6;
+  padding: 4px;
+  border-radius: 30px;
+  margin-bottom: 24px;
+}
+
+.authtab {
+  border: 0;
+  background: transparent;
+  padding: 10px;
+  border-radius: 25px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.authtab.active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 2px 8px #0001;
+}
+
+.authform {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.authform label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.authform input {
+  border: 1px solid #e6e0d9;
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-size: 13px;
+  outline: 0;
+  background: var(--cream);
+}
+
+.authform input:focus {
+  border-color: var(--accent);
+  background: #fff;
+}
+
+.fullbtn {
+  width: 100%;
+  text-align: center;
+  margin-top: 8px;
+}

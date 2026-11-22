@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign In — ShopSphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="announcement">✨ New season, new finds — <strong>free shipping over $75</strong></div>
+
+  <div class="nav">
+    <div class="wrap navinner">
+      <a href="index.html" class="brand">shop<span>sphere.</span></a>
+      <div class="links">
+        <a href="index.html">← Back to Store</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap authwrap">
+    <div class="authcard">
+      <div class="eyebrow">WELCOME BACK</div>
+      <h1 id="authTitle">Sign in to your account</h1>
+      <p class="authsub" id="authSub">Access your saved wishlist, orders, and faster checkout.</p>
+
+      <div class="authtabs">
+        <button type="button" class="authtab active" data-tab="login">Sign In</button>
+        <button type="button" class="authtab" data-tab="register">Create Account</button>
+      </div>
+
+      <!-- Formulario de Login -->
+      <form id="loginForm" class="authform">
+        <label>
+          <span>Email Address</span>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required>
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" id="loginPassword" placeholder="••••••••" required>
+        </label>
+        <button type="submit" class="primary fullbtn">Sign In ↗</button>
+      </form>
+
+      <!-- Formulario de Registro (oculto al inicio) -->
+      <form id="registerForm" class="authform" style="display: none;">
+        <label>
+          <span>Full Name</span>
+          <input type="text" id="regName" placeholder="Alex Morgan" required>
+        </label>
+        <label>
+          <span>Email Address</span>
+          <input type="email" id="regEmail" placeholder="you@example.com" required>
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" id="regPassword" placeholder="Min. 6 characters" minlength="6" required>
+        </label>
+        <button type="submit" class="primary fullbtn">Create Account ↗</button>
+      </form>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    // Cambio visual entre pestañas Sign In / Create Account
+    const tabs = document.querySelectorAll('.authtab');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const authTitle = document.getElementById('authTitle');
+    const authSub = document.getElementById('authSub');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const isLogin = tab.dataset.tab === 'login';
+        loginForm.style.display = isLogin ? 'flex' : 'none';
+        registerForm.style.display = isLogin ? 'none' : 'flex';
+        authTitle.textContent = isLogin ? 'Sign in to your account' : 'Create your account';
+        authSub.textContent = isLogin
+          ? 'Access your saved wishlist, orders, and faster checkout.'
+          : 'Join ShopSphere to track your orders and save favorites.';
+      });
+    });
+  </script>
+</body>
+</html>
