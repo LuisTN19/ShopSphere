@@ -6,6 +6,40 @@ const liked = new Set();
 const API_URL = 'http://127.0.0.1:8000/api';
 const money = n => '$' + Number(n).toFixed(2);
 
+function updateAuthUI() {
+  const authBtn = document.getElementById('authBtn');
+  if (!authBtn) return;
+
+  const user = JSON.parse(localStorage.getItem('shopsphere_user') || 'null');
+  const token = localStorage.getItem('shopsphere_token');
+
+  if (user && token) {
+    authBtn.textContent = `Hi, ${user.name.split(' ')[0]} · Logout`;
+    authBtn.href = '#';
+    authBtn.onclick = async (e) => {
+      e.preventDefault();
+      await fetch(`${API_URL}/logout`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/json'
+        }
+      }).catch(() => {});
+      localStorage.removeItem('shopsphere_token');
+      localStorage.removeItem('shopsphere_user');
+      notify('Logged out');
+      updateAuthUI();
+    };
+  } else {
+    authBtn.textContent = 'Sign In';
+    authBtn.href = 'login.html';
+    authBtn.onclick = null;
+  }
+}
+
+updateAuthUI();
+
+
 async function loadProducts() {
   try {
     const response = await fetch(`${API_URL}/products`);
