@@ -1,10 +1,35 @@
 let products = [];
 let active = 'All';
 let cart = [];
-const liked = new Set();
+let liked = new Set();
 
 const API_URL = 'http://127.0.0.1:8000/api';
 const money = n => '$' + Number(n).toFixed(2);
+
+function getStorageKeys() {
+  const user = JSON.parse(localStorage.getItem('shopsphere_user') || 'null');
+  const suffix = user ? `user_${user.id}` : 'guest';
+  return {
+    cartKey: `shopsphere_cart_${suffix}`,
+    likesKey: `shopsphere_likes_${suffix}`
+  };
+}
+
+function loadUserState() {
+  const { cartKey, likesKey } = getStorageKeys();
+  cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+  liked = new Set(JSON.parse(localStorage.getItem(likesKey) || '[]'));
+}
+
+function saveCart() {
+  const { cartKey } = getStorageKeys();
+  localStorage.setItem(cartKey, JSON.stringify(cart));
+}
+
+function saveLikes() {
+  const { likesKey } = getStorageKeys();
+  localStorage.setItem(likesKey, JSON.stringify([...liked]));
+}
 
 function updateAuthUI() {
   const authBtn = document.getElementById('authBtn');
@@ -27,6 +52,9 @@ function updateAuthUI() {
       }).catch(() => {});
       localStorage.removeItem('shopsphere_token');
       localStorage.removeItem('shopsphere_user');
+      loadUserState();
+      render();
+      renderCart();
       notify('Logged out');
       updateAuthUI();
     };
@@ -37,8 +65,8 @@ function updateAuthUI() {
   }
 }
 
+loadUserState();
 updateAuthUI();
-
 
 async function loadProducts() {
   try {
@@ -109,12 +137,14 @@ document.getElementById('products').addEventListener('click', e => {
   if (add) {
     const id = Number(add.dataset.add);
     cart.push(id);
+    saveCart();
     renderCart();
     notify('Added to your bag! 🛍️');
   }
   if (like) {
     const id = Number(like.dataset.like);
     liked.has(id) ? liked.delete(id) : liked.add(id);
+    saveLikes();
     render();
     notify(liked.has(id) ? 'Added to wishlist ♥' : 'Removed from wishlist');
   }
@@ -127,11 +157,65 @@ document.getElementById('cartItems').onclick = e => {
   const b = e.target.closest('[data-remove]');
   if (b) {
     cart.splice(Number(b.dataset.remove), 1);
+    saveCart();
     renderCart();
   }
 };
 
-document.getElementById('checkout').onclick = () => notify('Checkout is not connected yet — this is a frontend demo.');
+// Send cart items to Laravel API and create a real order
+document.getElementById('checkout').onclick = async () => {
+  if (!cart.length) {
+    notify('Your bag is empty!');
+    return;
+  }
+
+  const token = localStorage.getItem('shopsphere_token');
+  const user = JSON.parse(localStorage.getItem('shopsphere_user') || 'null');
+
+  if (!token || !user) {
+    notify('Please sign in to complete your order.');
+    setTimeout(() => window.location.href = 'login.html', 1000);
+    return;
+  }
+
+  const address = prompt('Enter your shipping address:');
+  if (!address || !address.trim()) return;
+
+  // Group repeated product IDs into { product_id, quantity }
+  const counts = {};
+  cart.forEach(id => counts[id] = (counts[id] || 0) + 1);
+  const items = Object.entries(counts).map(([product_id, quantity]) => ({
+    product_id: Number(product_id),
+    quantity
+  }));
+
+  try {
+    const res = await fetch(`${API_URL}/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        shipping_address: address.trim(),
+        items
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Could not place order');
+
+    cart = [];
+    saveCart();
+    renderCart();
+    document.getElementById('cartPanel').classList.remove('open');
+    notify(`Order #${data.order.id} placed! Total: ${money(data.order.total_amount)}`);
+    loadProducts();
+  } catch (err) {
+    notify(err.message);
+  }
+};
 
 document.getElementById('newsletter').onsubmit = e => {
   e.preventDefault();
