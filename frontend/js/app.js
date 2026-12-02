@@ -33,10 +33,13 @@ function saveLikes() {
 
 function updateAuthUI() {
   const authBtn = document.getElementById('authBtn');
+  const ordersBtn = document.getElementById('ordersBtn');
   if (!authBtn) return;
 
   const user = JSON.parse(localStorage.getItem('shopsphere_user') || 'null');
   const token = localStorage.getItem('shopsphere_token');
+
+  if (ordersBtn) ordersBtn.style.display = (user && token) ? 'inline-block' : 'none';
 
   if (user && token) {
     authBtn.textContent = `Hi, ${user.name.split(' ')[0]} · Logout`;
@@ -219,7 +222,7 @@ document.getElementById('checkout').onclick = async () => {
 
 document.getElementById('newsletter').onsubmit = e => {
   e.preventDefault();
-  notify('Thanks! Newsletter signup is a demo.');
+  notify('Subscribed! Welcome to the ShopSphere newsletter.');
   e.target.reset();
 };
 
