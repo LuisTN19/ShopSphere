@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Panel — ShopSphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .admin-grid { display: grid; grid-template-columns: 360px 1fr; gap: 28px; align-items: start; margin-top: 24px; }
+    .admin-card { background: #fff; border: 1px solid rgba(0,0,0,0.08); border-radius: 20px; padding: 24px; }
+    .admin-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; font-weight: 500; margin-bottom: 12px; }
+    .admin-form input, .admin-form select { padding: 10px 12px; border: 1px solid rgba(0,0,0,0.14); border-radius: 10px; font-family: inherit; font-size: 0.92rem; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .admin-table th, .admin-table td { text-align: left; padding: 12px 10px; border-bottom: 1px solid rgba(0,0,0,0.07); }
+    .admin-table img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+    .btn-sm { padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.15); background: #fff; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+    .btn-del { border-color: #e11d48; color: #e11d48; }
+    @media (max-width: 900px) { .admin-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="announcement">⚙️ Store Management · <strong>CRUD Product Control</strong></div>
+
+  <div class="nav">
+    <div class="wrap navinner">
+      <a href="index.html" class="brand">shop<span>sphere.</span></a>
+      <div class="links">
+        <a href="index.html">← Back to Store</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap" style="padding: 36px 24px 80px;">
+    <div class="eyebrow">CATALOG MANAGEMENT</div>
+    <h1 style="font-family:'Outfit',sans-serif;font-size:2rem;margin-top:4px;">Admin Panel</h1>
+
+    <div class="admin-grid">
+      <form id="productForm" class="admin-card admin-form">
+        <h3 id="formTitle" style="font-family:'Outfit',sans-serif;margin-bottom:16px;">Add New Product</h3>
+        <input type="hidden" id="editId">
+
+        <label>
+          <span>Product Name</span>
+          <input type="text" id="prodName" placeholder="Minimalist Leather Backpack" required>
+        </label>
+
+        <label>
+          <span>Category</span>
+          <select id="prodCategory" required>
+            <option value="Fashion">Fashion</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Lifestyle">Lifestyle</option>
+          </select>
+        </label>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <label>
+            <span>Price ($)</span>
+            <input type="number" step="0.01" id="prodPrice" placeholder="89.00" required>
+          </label>
+          <label>
+            <span>Old Price ($)</span>
+            <input type="number" step="0.01" id="prodOldPrice" placeholder="110.00">
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <label>
+            <span>Stock</span>
+            <input type="number" id="prodStock" value="15" min="0" required>
+          </label>
+          <label>
+            <span>Badge Tag</span>
+            <input type="text" id="prodTag" placeholder="New / Bestseller">
+          </label>
+        </div>
+
+        <label>
+          <span>Image URL</span>
+          <input type="url" id="prodImg" placeholder="https://images.unsplash.com/..." required>
+        </label>
+
+        <button type="submit" id="saveBtn" class="primary fullbtn">Save Product ↗</button>
+        <button type="button" id="cancelEditBtn" class="btn-sm" style="width:100%;margin-top:8px;display:none;">Cancel Edit</button>
+      </form>
+
+      <div class="admin-card" style="overflow-x:auto;">
+        <h3 style="font-family:'Outfit',sans-serif;margin-bottom:16px;">Current Inventory</h3>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminProductsList"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
