@@ -165,8 +165,8 @@ document.getElementById('cartItems').onclick = e => {
   }
 };
 
-// Send cart items to Laravel API and create a real order
-document.getElementById('checkout').onclick = async () => {
+// Redirect to dedicated checkout page
+document.getElementById('checkout').onclick = () => {
   if (!cart.length) {
     notify('Your bag is empty!');
     return;
@@ -176,48 +176,12 @@ document.getElementById('checkout').onclick = async () => {
   const user = JSON.parse(localStorage.getItem('shopsphere_user') || 'null');
 
   if (!token || !user) {
-    notify('Please sign in to complete your order.');
-    setTimeout(() => window.location.href = 'login.html', 1000);
+    notify('Please sign in to proceed to checkout.');
+    setTimeout(() => window.location.href = 'login.html', 900);
     return;
   }
 
-  const address = prompt('Enter your shipping address:');
-  if (!address || !address.trim()) return;
-
-  // Group repeated product IDs into { product_id, quantity }
-  const counts = {};
-  cart.forEach(id => counts[id] = (counts[id] || 0) + 1);
-  const items = Object.entries(counts).map(([product_id, quantity]) => ({
-    product_id: Number(product_id),
-    quantity
-  }));
-
-  try {
-    const res = await fetch(`${API_URL}/orders`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        shipping_address: address.trim(),
-        items
-      })
-    });
-
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Could not place order');
-
-    cart = [];
-    saveCart();
-    renderCart();
-    document.getElementById('cartPanel').classList.remove('open');
-    notify(`Order #${data.order.id} placed! Total: ${money(data.order.total_amount)}`);
-    loadProducts();
-  } catch (err) {
-    notify(err.message);
-  }
+  window.location.href = 'checkout.html';
 };
 
 document.getElementById('newsletter').onsubmit = e => {
