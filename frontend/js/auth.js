@@ -27,21 +27,28 @@ tabs.forEach(tab => {
   });
 });
 
-
-
-
-
 registerForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const name = document.getElementById('regName').value;
-  const email = document.getElementById('regEmail').value;
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
   const password = document.getElementById('regPassword').value;
+  const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+
+  if (password !== passwordConfirm) {
+    notify('Passwords do not match!');
+    return;
+  }
 
   try {
     const res = await fetch(`${API_URL}/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ name, email, password })
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+        password_confirmation: passwordConfirm
+      })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || 'Registration failed');
@@ -57,7 +64,7 @@ registerForm.addEventListener('submit', async (e) => {
 
 loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const email = document.getElementById('loginEmail').value;
+  const email = document.getElementById('loginEmail').value.trim();
   const password = document.getElementById('loginPassword').value;
 
   try {
