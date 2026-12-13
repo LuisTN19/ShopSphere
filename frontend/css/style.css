@@ -825,3 +825,20 @@ footer .brand span {
   text-align: center;
   margin-top: 8px;
 }
+
+input,
+select,
+textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.sell-form > div,
+.admin-form > div {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+}
+.sell-form input, .sell-form select,
+.admin-form input, .admin-form select {
+  width: 100%;
+  min-width: 0;
+}

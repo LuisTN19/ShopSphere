@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sell an Item — ShopSphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .sell-grid { display: grid; grid-template-columns: 380px 1fr; gap: 28px; align-items: start; margin-top: 24px; }
+    .sell-card { background: #fff; border: 1px solid rgba(0,0,0,0.08); border-radius: 20px; padding: 24px; }
+    .sell-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; font-weight: 500; margin-bottom: 12px; }
+    .sell-form input, .sell-form select { padding: 10px 12px; border: 1px solid rgba(0,0,0,0.14); border-radius: 10px; font-family: inherit; font-size: 0.92rem; }
+    #previewBox { display: none; width: 100%; height: 180px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; border: 1px solid rgba(0,0,0,0.1); }
+    .my-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,0.07); }
+    .btn-del { padding: 6px 10px; border-radius: 8px; border: 1px solid #e11d48; color: #e11d48; background: #fff; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+    @media (max-width: 900px) { .sell-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="announcement">♻️ Community Marketplace · <strong>List your own items in seconds</strong></div>
+
+  <div class="nav">
+    <div class="wrap navinner">
+      <a href="index.html" class="brand">shop<span>sphere.</span></a>
+      <div class="links">
+        <a href="index.html">← Back to Store</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap" style="padding: 36px 24px 80px;">
+    <div class="eyebrow">PEER-TO-PEER MARKETPLACE</div>
+    <h1 style="font-family:'Outfit',sans-serif;font-size:2rem;margin-top:4px;">Sell Your Item</h1>
+
+    <div class="sell-grid">
+      <form id="sellForm" class="sell-card sell-form">
+        <h3 style="font-family:'Outfit',sans-serif;margin-bottom:16px;">Item Details</h3>
+
+        <label>
+          <span>Item Title</span>
+          <input type="text" id="itemName" placeholder="Vintage Denim Jacket" required>
+        </label>
+
+        <label>
+          <span>Category</span>
+          <select id="itemCategory" required>
+            <option value="Fashion">Fashion</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Lifestyle">Lifestyle</option>
+          </select>
+        </label>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <label>
+            <span>Price ($)</span>
+            <input type="number" step="0.01" id="itemPrice" placeholder="45.00" required>
+          </label>
+          <label>
+            <span>Quantity</span>
+            <input type="number" id="itemStock" value="1" min="1" required>
+          </label>
+        </div>
+
+        <label>
+          <span>Upload Photo from PC</span>
+          <input type="file" id="itemPhoto" accept="image/*" required>
+        </label>
+
+        <img id="previewBox" alt="Preview">
+
+        <button type="submit" id="publishBtn" class="primary fullbtn">Publish to Store ↗</button>
+      </form>
+
+      <div class="sell-card">
+        <h3 style="font-family:'Outfit',sans-serif;margin-bottom:16px;">My Listed Items</h3>
+        <div id="myListings"></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/sell.js"></script>
+</body>
+</html>

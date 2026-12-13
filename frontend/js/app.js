@@ -40,8 +40,11 @@ function updateAuthUI() {
   const user = JSON.parse(localStorage.getItem('shopsphere_user') || 'null');
   const token = localStorage.getItem('shopsphere_token');
 
+  const sellBtn = document.getElementById('sellBtn');
+  if (sellBtn) sellBtn.style.display = (user && token && user.role !== 'admin') ? 'inline-block' : 'none';
   if (ordersBtn) ordersBtn.style.display = (user && token && user.role !== 'admin') ? 'inline-block' : 'none';
   if (adminBtn) adminBtn.style.display = (user && token && user.role === 'admin') ? 'inline-block' : 'none';
+
 
 
   if (user && token) {
@@ -99,8 +102,22 @@ function notify(msg) {
 function render() {
   const q = document.getElementById('search').value.toLowerCase().trim();
   const shown = products.filter(p => (active === 'All' || p.category === active) && (p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)));
+  
   document.getElementById('products').innerHTML = shown.length
-    ? shown.map(p => `<article class="product"><div class="photo"><img src="${p.img}" alt="${p.name}" loading="lazy"><span class="badge">${p.tag}</span><button class="heart ${liked.has(p.id) ? 'liked' : ''}" data-like="${p.id}" aria-label="Toggle wishlist for ${p.name}">${liked.has(p.id) ? '♥' : '♡'}</button></div><div class="productbody"><small>${p.category} · ★ 4.8</small><h3>${p.name}</h3><div class="price">${money(p.price)} ${p.old ? `<del>${money(p.old)}</del>` : ''}</div><button class="add" data-add="${p.id}">Add to Bag +</button></div></article>`).join('')
+    ? shown.map(p => `
+      <article class="product">
+        <div class="photo">
+          <img src="${p.img}" alt="${p.name}" loading="lazy">
+          <span class="badge">${p.tag}</span>
+          <button class="heart ${liked.has(p.id) ? 'liked' : ''}" data-like="${p.id}" aria-label="Toggle wishlist for ${p.name}">${liked.has(p.id) ? '♥' : '♡'}</button>
+        </div>
+        <div class="productbody">
+          <small>${p.category} · ${p.seller || 'ShopSphere'}</small>
+          <h3>${p.name}</h3>
+          <div class="price">${money(p.price)} ${p.old ? `<del>${money(p.old)}</del>` : ''}</div>
+          <button class="add" data-add="${p.id}">Add to Bag +</button>
+        </div>
+      </article>`).join('')
     : '<p class="empty">No products found. Try another search.</p>';
 }
 
