@@ -12,9 +12,11 @@ class ProductController extends Controller
     // List all products
     public function index(): JsonResponse
     {
-        $products = Product::with('category')->latest()->get()->map(function ($product) {
+        $products = Product::with(['category', 'user'])->latest()->get()->map(function ($product) {
             return [
                 'id' => $product->id,
+                'user_id' => $product->user_id,
+                'seller' => $product->user ? $product->user->name : 'ShopSphere',
                 'name' => $product->name,
                 'category' => $product->category->name,
                 'price' => (float) $product->price,
@@ -28,37 +30,46 @@ class ProductController extends Controller
         return response()->json($products);
     }
 
-    // Create a new product (Admin only)
+    // Create product (Admin or logged-in Customer selling an item)
     public function store(Request $request): JsonResponse
     {
-        if ($request->user()->role !== 'admin') {
-            abort(403, 'Unauthorized. Admin access only.');
-        }
+        $user = $request->user();
 
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'category' => 'required|string|exists:categories,name',
             'price' => 'required|numeric|min:0',
             'old_price' => 'nullable|numeric|min:0',
-            'image_url' => 'required|url|max:500',
+            'image_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'image_url' => 'nullable|url|max:500',
             'tag' => 'nullable|string|max:50',
-            'stock' => 'required|integer|min:0',
+            'stock' => 'required|integer|min:1',
         ]);
+
+        if ($request->hasFile('image_file')) {
+            $path = $request->file('image_file')->store('products', 'public');
+            $finalImageUrl = asset('storage/' . $path);
+        } elseif (!empty($data['image_url'])) {
+            $finalImageUrl = $data['image_url'];
+        } else {
+            return response()->json(['message' => 'Please upload an image or provide an image URL.'], 422);
+        }
 
         $category = Category::where('name', $data['category'])->firstOrFail();
 
         $product = Product::create([
             'category_id' => $category->id,
+            'user_id' => $user->role === 'admin' ? null : $user->id,
             'name' => $data['name'],
             'price' => $data['price'],
             'old_price' => $data['old_price'] ?? null,
-            'image_url' => $data['image_url'],
-            'tag' => $data['tag'] ?: 'New',
+            'image_url' => $finalImageUrl,
+            'tag' => $data['tag'] ?: ($user->role === 'admin' ? 'New' : 'Community'),
             'stock' => $data['stock'],
         ]);
 
         return response()->json([
-            'message' => 'Product created successfully!',
+            'message' => 'Product published successfully!',
             'product' => $product,
         ], 201);
     }
@@ -66,8 +77,9 @@ class ProductController extends Controller
     // Update an existing product (Admin only)
     public function update(Request $request, Product $product): JsonResponse
     {
-        if ($request->user()->role !== 'admin') {
-            abort(403, 'Unauthorized. Admin access only.');
+        $user = $request->user();
+        if ($user->role !== 'admin' && $product->user_id !== $user->id) {
+            abort(403, 'Unauthorized.');
         }
 
         $data = $request->validate([
@@ -97,8 +109,9 @@ class ProductController extends Controller
     // Delete a product (Admin only)
     public function destroy(Request $request, Product $product): JsonResponse
     {
-        if ($request->user()->role !== 'admin') {
-            abort(403, 'Unauthorized. Admin access only.');
+        $user = $request->user();
+        if ($user->role !== 'admin' && $product->user_id !== $user->id) {
+            abort(403, 'Unauthorized.');
         }
 
         $product->delete();
